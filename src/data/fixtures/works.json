@@ -13,24 +13,8 @@
       "height": 1360
     },
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      }
+      "WordPress",
+      "お客様案件"
     ],
     "url": "https://createe-inc.com/",
     "area": "実装、コーディング",
@@ -52,15 +36,7 @@
       "height": 630
     },
     "categories": [
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      }
+      "お客様案件"
     ],
     "url": "https://samot.jp/",
     "area": "実装、コーディング（フロント部分）",
@@ -77,33 +53,9 @@
     "title": "健康食品 / コスメ販売会社様LP",
     "customer": "健康食品 / コスメ販売会社様LP",
     "categories": [
-      {
-        "id": "lp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "LP",
-        "order": 1
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      },
-      {
-        "id": "private",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "非公開実績",
-        "order": 6
-      }
+      "LP",
+      "お客様案件",
+      "非公開実績"
     ],
     "pages": 2,
     "period": "10日間",
@@ -119,33 +71,9 @@
     "title": "資産運用サービス サービスサイト",
     "customer": "資産運用サービス サービスサイト",
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      },
-      {
-        "id": "private",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "非公開実績",
-        "order": 6
-      }
+      "WordPress",
+      "お客様案件",
+      "非公開実績"
     ],
     "pages": 17,
     "area": "実装、コーディング",
@@ -167,24 +95,8 @@
       "height": 2434
     },
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      }
+      "WordPress",
+      "お客様案件"
     ],
     "url": "https://tokuzo-sp.com/",
     "area": "実装、コーディング",
@@ -201,33 +113,9 @@
     "title": "薬店店舗LP",
     "customer": "薬店店舗LP",
     "categories": [
-      {
-        "id": "lp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "LP",
-        "order": 1
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      },
-      {
-        "id": "private",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "非公開実績",
-        "order": 6
-      }
+      "LP",
+      "お客様案件",
+      "非公開実績"
     ],
     "pages": 2,
     "area": "実装、コーディング",
@@ -244,33 +132,9 @@
     "title": "鳶工事事業コーポレートサイト",
     "customer": "鳶工事事業コーポレートサイト",
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      },
-      {
-        "id": "private",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "非公開実績",
-        "order": 6
-      }
+      "WordPress",
+      "お客様案件",
+      "非公開実績"
     ],
     "pages": 10,
     "area": "実装、コーディング",
@@ -292,24 +156,8 @@
       "height": 1830
     },
     "categories": [
-      {
-        "id": "lp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "LP",
-        "order": 1
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      }
+      "LP",
+      "お客様案件"
     ],
     "url": "https://sukkiri-fuwari.website/",
     "area": "実装、コーディング",
@@ -331,24 +179,8 @@
       "height": 1924
     },
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      }
+      "WordPress",
+      "お客様案件"
     ],
     "url": "https://comot.jp/",
     "area": "実装、コーディング",
@@ -370,24 +202,8 @@
       "height": 2446
     },
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      }
+      "WordPress",
+      "お客様案件"
     ],
     "url": "https://takcafe.jp/",
     "area": "実装、コーディング",
@@ -404,33 +220,9 @@
     "title": "医療福祉専門学校サイト制作",
     "customer": "医療福祉専門学校サイト制作",
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      },
-      {
-        "id": "private",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "非公開実績",
-        "order": 6
-      }
+      "WordPress",
+      "お客様案件",
+      "非公開実績"
     ],
     "pages": 3,
     "area": "下層ページコーディング",
@@ -447,33 +239,9 @@
     "title": "福祉事業会社コーポレートサイト",
     "customer": "福祉事業会社コーポレートサイト",
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      },
-      {
-        "id": "private",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "非公開実績",
-        "order": 6
-      }
+      "WordPress",
+      "お客様案件",
+      "非公開実績"
     ],
     "pages": 4,
     "area": "コーディング",
@@ -490,33 +258,9 @@
     "title": "分譲マンション総合管理業コーポレートサイトリニューアル",
     "customer": "分譲マンション総合管理業コーポレートサイトリニューアル",
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      },
-      {
-        "id": "private",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "非公開実績",
-        "order": 6
-      }
+      "WordPress",
+      "お客様案件",
+      "非公開実績"
     ],
     "pages": 3,
     "area": "実装、コーディング",
@@ -533,33 +277,9 @@
     "title": "セラピストオンラインスクール講座LP",
     "customer": "セラピストオンラインスクール講座LP",
     "categories": [
-      {
-        "id": "lp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "LP",
-        "order": 1
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      },
-      {
-        "id": "private",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "非公開実績",
-        "order": 6
-      }
+      "LP",
+      "お客様案件",
+      "非公開実績"
     ],
     "pages": 1,
     "area": "コーディング",
@@ -581,24 +301,8 @@
       "height": 1360
     },
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      }
+      "WordPress",
+      "お客様案件"
     ],
     "url": "https://tokuzo-job.com/",
     "area": "実装、コーディング",
@@ -615,33 +319,9 @@
     "title": "コンテンツ制作 / マーケティング企業採用サイト",
     "customer": "コンテンツ制作 / マーケティング企業採用サイト",
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      },
-      {
-        "id": "private",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "非公開実績",
-        "order": 6
-      }
+      "WordPress",
+      "お客様案件",
+      "非公開実績"
     ],
     "pages": 2,
     "area": "実装、コーディング",
@@ -663,24 +343,8 @@
       "height": 2048
     },
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      }
+      "WordPress",
+      "お客様案件"
     ],
     "url": "https://e-haisha.co.jp/",
     "area": "実装、コーディング",
@@ -702,24 +366,8 @@
       "height": 1360
     },
     "categories": [
-      {
-        "id": "lp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "LP",
-        "order": 1
-      },
-      {
-        "id": "demo",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "デモサイト",
-        "order": 5
-      }
+      "LP",
+      "デモサイト"
     ],
     "url": "https://free-star-work.com/sobolon/",
     "area": "実装、コーディング",
@@ -741,24 +389,8 @@
       "height": 16384
     },
     "categories": [
-      {
-        "id": "lp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "LP",
-        "order": 1
-      },
-      {
-        "id": "client",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "お客様案件",
-        "order": 3
-      }
+      "LP",
+      "お客様案件"
     ],
     "url": "https://dogteethsmile.com/",
     "area": "実装、コーディング",
@@ -780,24 +412,8 @@
       "height": 1232
     },
     "categories": [
-      {
-        "id": "lp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "LP",
-        "order": 1
-      },
-      {
-        "id": "demo",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "デモサイト",
-        "order": 5
-      }
+      "LP",
+      "デモサイト"
     ],
     "url": "https://free-star-work.com/demo-lp",
     "area": "実装、コーディング",
@@ -819,24 +435,8 @@
       "height": 8713
     },
     "categories": [
-      {
-        "id": "wp",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "WordPress",
-        "order": 2
-      },
-      {
-        "id": "other",
-        "createdAt": "2025-03-01T00:00:00.000Z",
-        "updatedAt": "2025-03-01T00:00:00.000Z",
-        "publishedAt": "2025-03-01T00:00:00.000Z",
-        "revisedAt": "2025-03-01T00:00:00.000Z",
-        "name": "その他",
-        "order": 4
-      }
+      "WordPress",
+      "その他"
     ],
     "url": "https://free-star-work.com/",
     "area": "実装、コーディング",

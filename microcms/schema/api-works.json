@@ -26,10 +26,36 @@
     {
       "fieldId": "categories",
       "name": "カテゴリ",
-      "kind": "relationList",
-      "description": "「非公開実績」を付けると、カードと詳細ページを作らず、実績一覧の「その他の実績」の表にだけ表示します",
+      "kind": "select",
+      "description": "複数選べます。「非公開実績」を選ぶと、カードと詳細ページを作らず、実績一覧の「その他の実績」の表にだけ表示します。選択肢を増やす・文言を変えるときは src/lib/microcms.ts の CATEGORIES も直してください",
       "required": true,
-      "referencedApiEndpoint": "categories"
+      "selectItems": [
+        {
+          "id": "2gXLWWgep7",
+          "value": "LP"
+        },
+        {
+          "id": "UxHrf6XayT",
+          "value": "WordPress"
+        },
+        {
+          "id": "dHjj2Czkc7",
+          "value": "お客様案件"
+        },
+        {
+          "id": "jXB2gQLAk7",
+          "value": "その他"
+        },
+        {
+          "id": "ncwEZXqwx3",
+          "value": "デモサイト"
+        },
+        {
+          "id": "t_ljizJyqK",
+          "value": "非公開実績"
+        }
+      ],
+      "multipleSelect": true
     },
     {
       "fieldId": "url",

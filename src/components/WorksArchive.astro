@@ -4,23 +4,22 @@
 // （2023/11〜2024/05 の WordPress テーマ archive-works.php と同じ見せ方）
 import LowerTop from './LowerTop.astro';
 import LowerContact from './LowerContact.astro';
-import { PRIVATE_CATEGORY_ID, imageSrcset, imageUrl, isPrivateWork, type Category, type Work } from '../lib/microcms';
+import { CATEGORIES, PRIVATE_CATEGORY_ID, imageSrcset, imageUrl, isPrivateWork, type Work } from '../lib/microcms';
 
 interface Props {
   works: Work[];
-  categories: Category[];
   /** 選択中のカテゴリ ID（すべての場合は未指定） */
   currentCategoryId?: string;
   /** 非公開実績の表（その他の実績）を出すか */
   showPrivateTable?: boolean;
 }
 
-const { works, categories, currentCategoryId, showPrivateTable = false } = Astro.props;
+const { works, currentCategoryId, showPrivateTable = false } = Astro.props;
 
 const publicWorks = works.filter((work) => !isPrivateWork(work));
 const privateWorks = showPrivateTable ? works.filter(isPrivateWork) : [];
 // 絞り込みナビには「非公開実績」を出さない
-const navCategories = categories.filter((category) => category.id !== PRIVATE_CATEGORY_ID);
+const navCategories = CATEGORIES.filter((category) => category.id !== PRIVATE_CATEGORY_ID);
 ---
 
 <LowerTop title="Works" />

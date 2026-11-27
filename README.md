@@ -6,7 +6,7 @@ https://free-star-work.com/ のソースです。WordPress のオリジナルテ
 | 役割 | 使っているもの |
 | --- | --- |
 | サイト生成 | Astro 7（静的出力。`dist/` に HTML を書き出す） |
-| 制作実績の管理 | microCMS（`works` と `categories` の 2 API） |
+| 制作実績の管理 | microCMS（`works` API。カテゴリはセレクトフィールド） |
 | スタイル | Sass + PostCSS（autoprefixer / css-declaration-sorter / postcss-sort-media-queries） |
 | スライダー | Swiper |
 | お問い合わせ | 外部フォームサービス（Formspree など）へ送信 |
@@ -63,19 +63,14 @@ npm run build
 
 ## microCMS の準備
 
-1. microCMS でサービスを作成します（Hobby プランで足ります。API は 2 つしか使いません）。
-2. API を **categories → works の順に** 作ります（works がカテゴリを参照するため）。どちらも「リスト形式」です。
+1. microCMS でサービスを作成します（Hobby プランで足ります。API は 1 つしか使いません）。
+2. API「制作実績」を作ります。エンドポイントは `works`、「リスト形式」で、スキーマは `microcms/schema/api-works.json` をインポートします。
 
-   | API 名 | エンドポイント | スキーマ |
-   | --- | --- | --- |
-   | カテゴリ | `categories` | `microcms/schema/api-categories.json` をインポート |
-   | 制作実績 | `works` | `microcms/schema/api-works.json` をインポート |
-
-   インポートできない場合は、JSON の内容（フィールドID・種類）どおりに手で作ってください。works の「カテゴリ」は「複数コンテンツ参照」で、参照先は `categories` です。
+   インポートできない場合は、JSON の内容（フィールドID・種類）どおりに手で作ってください。「カテゴリ」はセレクトフィールドで、選択肢は `LP`・`WordPress`・`お客様案件`・`その他`・`デモサイト`・`非公開実績` の 6 つです。**「複数選択」はフィールドを作るときにしか設定できず、あとから変えられない**ので、必ずオンにしてください。
 
 3. 「API キー」で 2 つのキーを作ります。
-   - 読み取り用：`categories` と `works` の GET のみ → `MICROCMS_API_KEY`
-   - 移行用：`categories` と `works` の GET・PUT、マネジメント API の「メディアのアップロード」 → `MICROCMS_WRITE_API_KEY`
+   - 読み取り用：`works` の GET のみ → `MICROCMS_API_KEY`
+   - 移行用：`works` の GET・PUT、マネジメント API の「メディアのアップロード」 → `MICROCMS_WRITE_API_KEY`
 4. WordPress の実績を移行します。まず確認だけ行い、内容に問題がなければ `--execute` を付けて実行します。実行すると、公開中の WordPress サイトからサムネイル画像をダウンロードして microCMS にアップロードします。登録済みの ID は飛ばすので、途中で失敗したらそのまま再実行してください。
    - 非公開実績の「管理用タイトル」は、公開リポジトリに実名を載せないよう案件概要と同じ文言にしてあります。必要なら移行後に管理画面で書き換えてください。
 
@@ -91,12 +86,14 @@ npm run build
 
 ### 実績の入力ルール
 
-- **カテゴリ「非公開実績」（ID: `private`）** を付けると、カードにも詳細ページにも出さず、実績一覧（`/works/`）の下の「その他の実績」の表にだけ出します。トップのスライダーにも出ません。
+- **カテゴリで「非公開実績」** を選ぶと、カードにも詳細ページにも出さず、実績一覧（`/works/`）の下の「その他の実績」の表にだけ出します。トップのスライダーにも出ません。
   - 表の列は「サイト概要（クライアント様 / 案件概要）・業務内容（担当領域）・担当ページ数（ページ数）・期間（制作期間）」です。サムネイル・サイト URL・目安価格・コメントはサイトに出ません。
   - 絞り込みナビにも「非公開実績」は出しません。
 - **クライアント様 / 案件概要** がサイト上の見出しとページタイトル（非公開実績では表の「サイト概要」）になります。非公開実績では社名を伏せて書いてください。**管理用タイトル** はサイトに出ません。
 - 一覧と表は公開日の新しい順です。トップのスライダーは非公開実績を除いた新しい 10 件です。
-- カテゴリの並び順は「並び順」の数字の小さい順です。
+- カテゴリの選択肢と、URL に使う英字ID（`/works/category/lp/` の `lp`）・絞り込みナビの並び順の対応は、`src/lib/microcms.ts` の `CATEGORIES` に書いてあります。
+  - 選択肢を増やす・文言を変えるときは、microCMS の選択肢と `CATEGORIES` の両方を直してから反映してください。
+  - `CATEGORIES` にない選択肢が付いた実績があると、ビルドがエラーで止まります（知らないカテゴリのまま公開されないようにするため）。
 
 ## お問い合わせフォーム
 
@@ -129,7 +126,7 @@ scripts/deploy.sh --execute
 `.github/workflows/deploy.yml` が、master への push・手動実行・microCMS の Webhook でビルドと rsync を行います。**本番切り替えまでは動かないよう止めてあります**（リポジトリの Variables で `DEPLOY_ENABLED` を `true` にすると有効）。
 
 - Secrets：`MICROCMS_SERVICE_DOMAIN`、`MICROCMS_API_KEY`、`PUBLIC_FORM_ENDPOINT`、`DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_PORT`、`DEPLOY_DOCROOT`、`DEPLOY_SSH_KEY`（デプロイ用の秘密鍵）、`DEPLOY_KNOWN_HOSTS`（`ssh-keyscan -p ポート ホスト` の結果）
-- microCMS 側：`works` と `categories` の両方の API で「API設定 → Webhook → GitHub Actions」を追加し、トリガーイベント名を `microcms_update` にします。GitHub のトークンは、このリポジトリの Contents に読み書き権限を付けた fine-grained token を使います。
+- microCMS 側：`works` API の「API設定 → Webhook → GitHub Actions」を追加し、トリガーイベント名を `microcms_update` にします。GitHub のトークンは、このリポジトリの Contents に読み書き権限を付けた fine-grained token を使います。
 
 ## WordPress からの切り替え手順
 

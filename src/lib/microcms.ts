@@ -1,24 +1,35 @@
 import { createClient } from 'microcms-js-sdk';
 import type { MicroCMSImage, MicroCMSListContent } from 'microcms-js-sdk';
 import { MICROCMS_API_KEY, MICROCMS_SERVICE_DOMAIN } from 'astro:env/server';
-import categoriesFixture from '../data/fixtures/categories.json';
 import worksFixture from '../data/fixtures/works.json';
 
-/** カテゴリ（microCMS: categories API） */
-export type Category = MicroCMSListContent & {
+export type Category = {
+  /** URL に使う ID（/works/category/<id>/） */
+  id: string;
+  /** microCMS のセレクトフィールドの選択肢の文言。絞り込みナビなどに表示する */
   name: string;
-  /** 一覧ナビの並び順（昇順） */
-  order?: number;
 };
 
-/** 制作実績（microCMS: works API） */
-export type Work = MicroCMSListContent & {
+/**
+ * カテゴリの一覧。この並びが絞り込みナビの並び順になる。
+ * microCMS の works の「カテゴリ」（セレクトフィールド）の選択肢と 1 対 1 で対応させるので、
+ * 選択肢を増やしたり文言を変えたりしたときは、ここも合わせて直す。
+ */
+export const CATEGORIES: readonly Category[] = [
+  { id: 'lp', name: 'LP' },
+  { id: 'wp', name: 'WordPress' },
+  { id: 'client', name: 'お客様案件' },
+  { id: 'other', name: 'その他' },
+  { id: 'demo', name: 'デモサイト' },
+  { id: 'private', name: '非公開実績' },
+];
+
+type WorkFields = {
   /** 管理用タイトル。サイト上には表示しない */
   title: string;
   /** クライアント様 / 案件概要。一覧・詳細の見出しとして表示する */
   customer: string;
   thumbnail?: MicroCMSImage;
-  categories: Category[];
   url?: string;
   /** ページ数（非公開実績の表にのみ表示） */
   pages?: number;
@@ -28,6 +39,12 @@ export type Work = MicroCMSListContent & {
   price?: number;
   comment?: string;
 };
+
+/** microCMS の works API が返す実績。カテゴリは選択肢の文言の配列（入稿画面で選んだ順） */
+type WorkContent = MicroCMSListContent & WorkFields & { categories: string[] };
+
+/** サイトで使う実績。カテゴリは CATEGORIES の並び順にそろえてある */
+export type Work = MicroCMSListContent & WorkFields & { categories: Category[] };
 
 /** このカテゴリが付いた実績はカードと詳細ページを作らず、/works/ の「その他の実績」の表にだけ出す */
 export const PRIVATE_CATEGORY_ID = 'private';
@@ -47,30 +64,36 @@ if (isUsingFixtures) {
   console.warn('[microcms] MICROCMS_SERVICE_DOMAIN / MICROCMS_API_KEY が未設定のため、src/data/fixtures のデータでビルドします。');
 }
 
-const byPublishedAtDesc = (a: Work, b: Work) =>
+const byPublishedAtDesc = (a: MicroCMSListContent, b: MicroCMSListContent) =>
   (b.publishedAt ?? b.createdAt).localeCompare(a.publishedAt ?? a.createdAt);
 
-const byOrder = (a: Category, b: Category) =>
-  (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER);
+const categoryNames = new Set(CATEGORIES.map((category) => category.name));
 
-// ビルド中は全ページで同じ結果を使い回し、API へのリクエストを 1 回ずつにする
+/** 選択肢の文言を Category に置き換える。CATEGORIES にない選択肢があればビルドを止める */
+function toWork(content: WorkContent): Work {
+  const unknownNames = content.categories.filter((name) => !categoryNames.has(name));
+  if (unknownNames.length > 0) {
+    throw new Error(
+      `実績 ${content.id} のカテゴリ「${unknownNames.join('」「')}」が src/lib/microcms.ts の CATEGORIES にありません。microCMS の選択肢に合わせて CATEGORIES を直してください。`,
+    );
+  }
+  return {
+    ...content,
+    categories: CATEGORIES.filter((category) => content.categories.includes(category.name)),
+  };
+}
+
+// ビルド中は全ページで同じ結果を使い回し、API へのリクエストを 1 回にする
 let worksPromise: Promise<Work[]> | undefined;
-let categoriesPromise: Promise<Category[]> | undefined;
 
 /** 制作実績を新しい順にすべて取得する */
 export function getWorks(): Promise<Work[]> {
-  worksPromise ??= client
-    ? client.getAllContents<Work>({ endpoint: 'works', queries: { orders: '-publishedAt', depth: 1 } })
-    : Promise.resolve([...(worksFixture as Work[])].sort(byPublishedAtDesc));
+  worksPromise ??= (
+    client
+      ? client.getAllContents<WorkContent>({ endpoint: 'works', queries: { orders: '-publishedAt' } })
+      : Promise.resolve([...(worksFixture as WorkContent[])].sort(byPublishedAtDesc))
+  ).then((contents) => contents.map(toWork));
   return worksPromise;
-}
-
-/** カテゴリを並び順どおりにすべて取得する（実績が 0 件のカテゴリも含む） */
-export function getCategories(): Promise<Category[]> {
-  categoriesPromise ??= client
-    ? client.getAllContents<Category>({ endpoint: 'categories' }).then((list) => list.sort(byOrder))
-    : Promise.resolve([...(categoriesFixture as Category[])].sort(byOrder));
-  return categoriesPromise;
 }
 
 const MICROCMS_IMAGE_HOST = 'images.microcms-assets.io';

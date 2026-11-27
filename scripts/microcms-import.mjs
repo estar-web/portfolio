@@ -7,7 +7,7 @@
  *
  * 必要な環境変数（.env）:
  *   MICROCMS_SERVICE_DOMAIN  サービスID
- *   MICROCMS_WRITE_API_KEY   コンテンツの GET・PUT 権限と「メディアのアップロード」権限を付けたキー
+ *   MICROCMS_WRITE_API_KEY   works の GET・PUT 権限と「メディアのアップロード」権限を付けたキー
  *
  * 実行すると、公開中の WordPress サイトから実績のサムネイル画像をダウンロードし、
  * microCMS のメディアにアップロードしてから実績を登録します。
@@ -34,7 +34,6 @@ if (EXECUTE && (!serviceDomain || !writeKey)) {
 }
 
 const readJson = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
-const categories = await readJson('../src/data/fixtures/categories.json');
 const works = await readJson('../src/data/fixtures/works.json');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -80,21 +79,12 @@ async function uploadImage(sourceUrl, name) {
 
 console.log(EXECUTE ? '== microCMS へ登録します ==' : '== 確認のみ（--execute を付けると登録します） ==');
 
-// 1. カテゴリ
-for (const category of categories) {
-  console.log(`[categories] ${category.id}: ${category.name}`);
-  if (!EXECUTE) continue;
-  if (await exists('categories', category.id)) {
-    console.log('  → 登録済みのため飛ばします');
-    continue;
-  }
-  await putContent('categories', category.id, { name: category.name, order: category.order });
-}
-
-// 2. 実績（公開日時の並びを保つため、古いものから順に登録する）
+// 公開日時の並びを保つため、古いものから順に登録する
 const oldestFirst = [...works].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
 for (const work of oldestFirst) {
-  console.log(`[works] ${work.id}: ${work.customer}${work.thumbnail ? `（画像: ${work.thumbnail.url}）` : ''}`);
+  console.log(
+    `[works] ${work.id}: ${work.customer}（カテゴリ: ${work.categories.join('、')}）${work.thumbnail ? `（画像: ${work.thumbnail.url}）` : ''}`,
+  );
   if (!EXECUTE) continue;
   if (await exists('works', work.id)) {
     console.log('  → 登録済みのため飛ばします');
@@ -106,7 +96,8 @@ for (const work of oldestFirst) {
     title: work.title,
     customer: work.customer,
     thumbnail,
-    categories: work.categories.map((category) => category.id),
+    // セレクトフィールドは配列で送る。GET で返ってくる形と同じ「選択肢の文言」の配列にしている（未検証）
+    categories: work.categories,
     url: work.url,
     pages: work.pages,
     area: work.area,
@@ -117,4 +108,4 @@ for (const work of oldestFirst) {
   await sleep(1000);
 }
 
-console.log(EXECUTE ? '登録が完了しました。' : `カテゴリ ${categories.length} 件、実績 ${works.length} 件を登録予定です。`);
+console.log(EXECUTE ? '登録が完了しました。' : `実績 ${works.length} 件を登録予定です。`);
