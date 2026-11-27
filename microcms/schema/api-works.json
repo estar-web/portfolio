@@ -89,13 +89,6 @@
       "description": "詳細ページと、非公開実績の表（期間）に表示されます"
     },
     {
-      "fieldId": "price",
-      "name": "目安価格（税抜）",
-      "kind": "number",
-      "description": "数字のみ（例: 150000）。公開実績の詳細ページに ¥150,000 と表示されます。非公開実績では表示されません",
-      "required": false
-    },
-    {
       "fieldId": "comment",
       "name": "コメント",
       "kind": "textArea",

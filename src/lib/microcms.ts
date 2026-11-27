@@ -35,8 +35,6 @@ type WorkFields = {
   pages?: number;
   area?: string;
   period?: string;
-  /** 目安価格（税抜） */
-  price?: number;
   comment?: string;
 };
 

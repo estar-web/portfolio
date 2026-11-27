@@ -102,7 +102,6 @@ for (const work of oldestFirst) {
     pages: work.pages,
     area: work.area,
     period: work.period,
-    price: work.price,
     comment: work.comment,
   });
   await sleep(1000);
