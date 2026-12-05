@@ -33,16 +33,23 @@ type WorkFields = {
   url?: string;
   /** ページ数（非公開実績の表にのみ表示） */
   pages?: number;
-  area?: string;
   period?: string;
   comment?: string;
 };
 
-/** microCMS の works API が返す実績。カテゴリは選択肢の文言の配列（入稿画面で選んだ順） */
-type WorkContent = MicroCMSListContent & WorkFields & { categories: string[] };
+/** microCMS の works API が返す実績。カテゴリと担当領域は選択肢の文言の配列（入稿画面で選んだ順） */
+type WorkContent = MicroCMSListContent & WorkFields & { categories: string[]; area?: string[] };
 
-/** サイトで使う実績。カテゴリは CATEGORIES の並び順にそろえてある */
-export type Work = MicroCMSListContent & WorkFields & { categories: Category[] };
+/** サイトで使う実績。カテゴリは CATEGORIES の並び順にそろえ、担当領域は「デザイン、コーディング」のような 1 つの文字列にしてある */
+export type Work = MicroCMSListContent & WorkFields & { categories: Category[]; area?: string };
+
+/** 担当領域の選択肢の並び順（microCMS の選択肢と同じ順）。ここにない選択肢は後ろに並べる */
+const AREA_ORDER = ['ディレクション', 'デザイン', 'コーディング'];
+
+const areaRank = (name: string) => {
+  const index = AREA_ORDER.indexOf(name);
+  return index === -1 ? AREA_ORDER.length : index;
+};
 
 /** このカテゴリが付いた実績はカードと詳細ページを作らず、/works/ の「その他の実績」の表にだけ出す */
 export const PRIVATE_CATEGORY_ID = 'private';
@@ -67,7 +74,7 @@ const byPublishedAtDesc = (a: MicroCMSListContent, b: MicroCMSListContent) =>
 
 const categoryNames = new Set(CATEGORIES.map((category) => category.name));
 
-/** 選択肢の文言を Category に置き換える。CATEGORIES にない選択肢があればビルドを止める */
+/** カテゴリの選択肢を Category に置き換え、担当領域を 1 つの文字列にまとめる。CATEGORIES にない選択肢があればビルドを止める */
 function toWork(content: WorkContent): Work {
   const unknownNames = content.categories.filter((name) => !categoryNames.has(name));
   if (unknownNames.length > 0) {
@@ -78,6 +85,7 @@ function toWork(content: WorkContent): Work {
   return {
     ...content,
     categories: CATEGORIES.filter((category) => content.categories.includes(category.name)),
+    area: content.area?.length ? [...content.area].sort((a, b) => areaRank(a) - areaRank(b)).join('、') : undefined,
   };
 }
 

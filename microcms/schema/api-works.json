@@ -75,10 +75,24 @@
     {
       "fieldId": "area",
       "name": "担当領域",
-      "kind": "text",
+      "kind": "select",
+      "description": "複数選べます。詳細ページと、非公開実績の表（業務内容）に「デザイン、コーディング」のように並べて表示されます",
       "required": false,
-      "isUnique": false,
-      "description": "詳細ページと、非公開実績の表（業務内容）に表示されます"
+      "selectItems": [
+        {
+          "id": "MkZb6j_Hgr",
+          "value": "ディレクション"
+        },
+        {
+          "id": "J9kP0UlKKd",
+          "value": "デザイン"
+        },
+        {
+          "id": "4tYrDTA0uo",
+          "value": "コーディング"
+        }
+      ],
+      "multipleSelect": true
     },
     {
       "fieldId": "period",
