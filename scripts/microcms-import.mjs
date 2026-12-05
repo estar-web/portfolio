@@ -9,12 +9,13 @@
  *   MICROCMS_SERVICE_DOMAIN  サービスID
  *   MICROCMS_WRITE_API_KEY   works の GET・PUT 権限と「メディアのアップロード」権限を付けたキー
  *
- * 実行すると、公開中の WordPress サイトから実績のサムネイル画像をダウンロードし、
- * microCMS のメディアにアップロードしてから実績を登録します。
+ * 実行すると、実績のサムネイル画像を microCMS のメディアにアップロードしてから実績を登録します。
+ * 画像は microcms/thumbnails/<実績ID>.<拡張子> があればそれを使い、なければ公開中の WordPress サイトからダウンロードします。
+ * 5MB を超える画像は画像なしで登録し、最後に一覧で知らせます（管理画面からサムネイルを設定してください）。
  * すでに登録済みの ID は飛ばすので、途中で失敗しても再実行で続きから登録できます。
  */
-import { readFile } from 'node:fs/promises';
-import { extname } from 'node:path';
+import { readFile, readdir } from 'node:fs/promises';
+import { basename, extname } from 'node:path';
 
 const EXECUTE = process.argv.includes('--execute');
 const MAX_MEDIA_BYTES = 5 * 1024 * 1024; // マネジメント API のアップロード上限
@@ -58,16 +59,42 @@ async function putContent(endpoint, id, content) {
   if (!res.ok) throw new Error(`${endpoint}/${id} の登録に失敗しました: HTTP ${res.status} ${await res.text()}`);
 }
 
-/** 画像をダウンロードして「<実績ID>.<拡張子>」の名前で microCMS のメディアにアップロードし、その URL を返す */
-async function uploadImage(sourceUrl, name) {
-  const res = await fetch(sourceUrl);
-  if (!res.ok) throw new Error(`画像の取得に失敗しました: ${sourceUrl} (HTTP ${res.status})`);
-  const blob = await res.blob();
-  if (blob.size > MAX_MEDIA_BYTES) {
-    throw new Error(`画像が 5MB を超えています: ${sourceUrl}（管理画面から手動でアップロードしてください）`);
+const LOCAL_THUMBNAILS_DIR = new URL('../microcms/thumbnails/', import.meta.url);
+const IMAGE_TYPES = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif' };
+
+/** microcms/thumbnails にある差し替え用の画像（拡張子を除いたファイル名 = 実績 ID） */
+const localThumbnails = new Map(
+  (await readdir(LOCAL_THUMBNAILS_DIR).catch(() => []))
+    .filter((name) => IMAGE_TYPES[extname(name).toLowerCase()])
+    .map((name) => [basename(name, extname(name)), name]),
+);
+
+/** サムネイル画像の取得元。手元の差し替え画像があればそちらを使う */
+function thumbnailSource(work) {
+  const localName = localThumbnails.get(work.id);
+  if (localName) {
+    return { label: `microcms/thumbnails/${localName}`, file: new URL(localName, LOCAL_THUMBNAILS_DIR), ext: extname(localName) };
   }
+  if (work.thumbnail) {
+    return { label: work.thumbnail.url, url: work.thumbnail.url, ext: extname(new URL(work.thumbnail.url).pathname) };
+  }
+  return undefined;
+}
+
+/** 画像を読み込む（手元のファイル、または公開中のサイトからダウンロード） */
+async function loadImage(source) {
+  if (source.file) {
+    return new Blob([await readFile(source.file)], { type: IMAGE_TYPES[source.ext.toLowerCase()] });
+  }
+  const res = await fetch(source.url);
+  if (!res.ok) throw new Error(`画像の取得に失敗しました: ${source.url} (HTTP ${res.status})`);
+  return res.blob();
+}
+
+/** 画像をファイル名 filename で microCMS のメディアにアップロードし、その URL を返す */
+async function uploadImage(blob, filename) {
   const form = new FormData();
-  form.append('file', blob, `${name}${extname(new URL(sourceUrl).pathname)}`);
+  form.append('file', blob, filename);
   const upload = await fetch(`https://${serviceDomain}.microcms-management.io/api/v1/media`, {
     method: 'POST',
     headers: { 'X-MICROCMS-API-KEY': writeKey },
@@ -81,17 +108,26 @@ console.log(EXECUTE ? '== microCMS へ登録します ==' : '== 確認のみ（-
 
 // 公開日時の並びを保つため、古いものから順に登録する
 const oldestFirst = [...works].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
+const oversized = [];
 for (const work of oldestFirst) {
-  console.log(
-    `[works] ${work.id}: ${work.customer}（カテゴリ: ${work.categories.join('、')}）${work.thumbnail ? `（画像: ${work.thumbnail.url}）` : ''}`,
-  );
+  const source = thumbnailSource(work);
+  console.log(`[works] ${work.id}: ${work.customer}（カテゴリ: ${work.categories.join('、')}）${source ? `（画像: ${source.label}）` : ''}`);
   if (!EXECUTE) continue;
   if (await exists('works', work.id)) {
     console.log('  → 登録済みのため飛ばします');
     continue;
   }
 
-  const thumbnail = work.thumbnail ? await uploadImage(work.thumbnail.url, work.id) : undefined;
+  let thumbnail;
+  if (source) {
+    const blob = await loadImage(source);
+    if (blob.size > MAX_MEDIA_BYTES) {
+      console.log(`  → 画像が 5MB を超えている（${(blob.size / 1024 / 1024).toFixed(1)}MB）ため、画像なしで登録します`);
+      oversized.push(`${work.id}: ${source.label}`);
+    } else {
+      thumbnail = await uploadImage(blob, `${work.id}${source.ext}`);
+    }
+  }
   await putContent('works', work.id, {
     title: work.title,
     customer: work.customer,
@@ -104,7 +140,12 @@ for (const work of oldestFirst) {
     period: work.period,
     comment: work.comment,
   });
+  console.log(`  → 登録しました${thumbnail ? '（画像あり）' : ''}`);
   await sleep(1000);
 }
 
+if (oversized.length > 0) {
+  console.log('\n画像が 5MB を超えていたため、画像なしで登録した実績です。管理画面からサムネイルを設定してください:');
+  for (const line of oversized) console.log(`  ${line}`);
+}
 console.log(EXECUTE ? '登録が完了しました。' : `実績 ${works.length} 件を登録予定です。`);

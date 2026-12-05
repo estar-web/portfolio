@@ -22,6 +22,7 @@ src/
   styles/           … WordPress テーマから移した SCSS
 public/             … 画像・.htaccess（旧 URL からの転送）
 microcms/schema/    … microCMS にインポートする API スキーマ
+microcms/thumbnails/ … 移行時に WordPress の画像の代わりに登録するサムネイル
 scripts/            … 移行スクリプト・デプロイスクリプト
 deploy/             … rsync で消してはいけないファイルの一覧
 ```
@@ -73,6 +74,8 @@ npm run build
    - 移行用：`works` の GET・PUT、マネジメント API の「メディアのアップロード」 → `MICROCMS_WRITE_API_KEY`
 4. WordPress の実績を移行します。まず確認だけ行い、内容に問題がなければ `--execute` を付けて実行します。実行すると、公開中の WordPress サイトからサムネイル画像をダウンロードして microCMS にアップロードします。登録済みの ID は飛ばすので、途中で失敗したらそのまま再実行してください。
    - 非公開実績の「管理用タイトル」は、公開リポジトリに実名を載せないよう案件概要と同じ文言にしてあります。必要なら移行後に管理画面で書き換えてください。
+   - `microcms/thumbnails/<実績ID>.webp` などがあれば、WordPress の画像の代わりにそれを登録します。5MB（API でアップロードできる上限）を超える画像は、画像なしで登録して最後に知らせます。
+   - 「ドッグティースマイルLP」の元画像はページ全体のスクリーンショット（2560×16384px、21MB）なので、上部 2560×2560px を切り出した `microcms/thumbnails/dogteethsmile.webp` を登録します。サイトの枠はどれも画像の上部だけを表示するので、見た目は変わりません。
 
    ```bash
    npm run microcms:import
