@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactSection from '../components/ContactSection.astro';
-import { getWorks, imageSrcset, imageUrl, isPrivateWork } from '../lib/microcms';
+import { getWorks, imageSrcset, imageUrl } from '../lib/microcms';
 import { GITHUB_URL, X_URL } from '../lib/site';
 
-// トップのスライダーには、非公開実績を除いた新しい順の 10 件を表示する
+// トップのスライダーには、制作実績（公開実績）を新しい順に 10 件表示する
 const TOP_WORKS_LIMIT = 10;
-const works = (await getWorks()).filter((work) => !isPrivateWork(work)).slice(0, TOP_WORKS_LIMIT);
+const works = (await getWorks()).slice(0, TOP_WORKS_LIMIT);
 
 const skills = [
   { icon: 'icon-html.svg', alt: 'HTML', width: 44, height: 50, label: 'HTML', text: 'HTML Living Standardに準拠したコーディング' },

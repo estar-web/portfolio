@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WorksArchive from '../../components/WorksArchive.astro';
-import { getWorks } from '../../lib/microcms';
+import { getPrivateWorks, getWorks } from '../../lib/microcms';
 
-const works = await getWorks();
+const [works, privateWorks] = await Promise.all([getWorks(), getPrivateWorks()]);
 ---
 
 <BaseLayout
   title="制作実績"
   description="これまでに制作したサイトの一覧になります。非公開実績については、面談などの場でご説明できればと思います。お気軽にお問い合わせください。"
 >
-  <WorksArchive works={works} showPrivateTable />
+  <WorksArchive works={works} privateWorks={privateWorks} />
 </BaseLayout>

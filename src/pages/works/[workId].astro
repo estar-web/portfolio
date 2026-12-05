@@ -3,17 +3,15 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LowerTop from '../../components/LowerTop.astro';
 import LowerContact from '../../components/LowerContact.astro';
-import { getWorks, imageSrcset, imageUrl, isPrivateWork, type Work } from '../../lib/microcms';
+import { getWorks, imageSrcset, imageUrl, type Work } from '../../lib/microcms';
 
-// 非公開実績は /works/ の表にまとめるので、詳細ページは作らない
+// 非公開実績は別の API（private-works）で、/works/ の表にだけ出すので、ここには含まれない
 export const getStaticPaths = (async () => {
   const works = await getWorks();
-  return works
-    .filter((work) => !isPrivateWork(work))
-    .map((work) => ({
-      params: { workId: work.id },
-      props: { work },
-    }));
+  return works.map((work) => ({
+    params: { workId: work.id },
+    props: { work },
+  }));
 }) satisfies GetStaticPaths;
 
 interface Props {

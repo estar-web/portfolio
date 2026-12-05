@@ -12,7 +12,7 @@
       "fieldId": "customer",
       "name": "クライアント様 / 案件概要",
       "kind": "text",
-      "description": "一覧・詳細・ページタイトルに表示されます（非公開実績では「その他の実績」の表の「サイト概要」）。非公開実績では社名を伏せた書き方にしてください",
+      "description": "一覧のカード・詳細ページの見出しと、ページタイトルに表示されます",
       "required": true,
       "isUnique": false
     },
@@ -20,39 +20,43 @@
       "fieldId": "thumbnail",
       "name": "サムネイル",
       "kind": "media",
-      "description": "公開実績のカードと詳細ページに表示されます。非公開実績では使いません",
+      "description": "一覧のカード・トップのスライダー・詳細ページに表示されます",
       "required": false
     },
     {
       "fieldId": "categories",
       "name": "カテゴリ",
       "kind": "select",
-      "description": "複数選べます。「非公開実績」を選ぶと、カードと詳細ページを作らず、実績一覧の「その他の実績」の表にだけ表示します。選択肢を増やす・文言を変えるときは src/lib/microcms.ts の CATEGORIES も直してください",
+      "description": "複数選べます。絞り込みナビの各カテゴリの一覧に表示されます。選択肢を増やす・文言を変えるときは src/lib/microcms.ts の CATEGORIES も直してください",
       "required": true,
       "selectItems": [
         {
-          "id": "2gXLWWgep7",
+          "id": "MiaCCSvFPI",
           "value": "LP"
         },
         {
-          "id": "UxHrf6XayT",
+          "id": "3SCwjAhYJW",
           "value": "WordPress"
         },
         {
-          "id": "dHjj2Czkc7",
-          "value": "お客様案件"
+          "id": "sR2zlrGP7C",
+          "value": "サービスサイト"
         },
         {
-          "id": "jXB2gQLAk7",
-          "value": "その他"
+          "id": "2AbMo39WRW",
+          "value": "コーポレートサイト"
         },
         {
-          "id": "ncwEZXqwx3",
+          "id": "rr7EiFna-A",
           "value": "デモサイト"
         },
         {
-          "id": "t_ljizJyqK",
-          "value": "非公開実績"
+          "id": "8bY5qX4knN",
+          "value": "ブランドサイト"
+        },
+        {
+          "id": "zffnlT5fwc",
+          "value": "店舗サイト"
         }
       ],
       "multipleSelect": true
@@ -61,22 +65,15 @@
       "fieldId": "url",
       "name": "サイトURL",
       "kind": "text",
-      "description": "公開実績の詳細ページに表示されます。非公開実績では表示されません",
+      "description": "詳細ページに表示されます",
       "required": false,
       "isUnique": false
-    },
-    {
-      "fieldId": "pages",
-      "name": "ページ数",
-      "kind": "number",
-      "description": "非公開実績の表（担当ページ数）にのみ表示されます",
-      "required": false
     },
     {
       "fieldId": "area",
       "name": "担当領域",
       "kind": "select",
-      "description": "複数選べます。詳細ページと、非公開実績の表（業務内容）に「デザイン、コーディング」のように並べて表示されます",
+      "description": "複数選べます。詳細ページに「デザイン、コーディング」のように並べて表示されます",
       "required": false,
       "selectItems": [
         {
@@ -100,13 +97,13 @@
       "kind": "text",
       "required": false,
       "isUnique": false,
-      "description": "詳細ページと、非公開実績の表（期間）に表示されます"
+      "description": "詳細ページに表示されます"
     },
     {
       "fieldId": "comment",
       "name": "コメント",
       "kind": "textArea",
-      "description": "トップのスライダーと詳細ページに表示されます。改行はそのまま反映されます。非公開実績では表示されません",
+      "description": "トップのスライダーと詳細ページに表示されます。改行はそのまま反映されます",
       "required": false
     }
   ],

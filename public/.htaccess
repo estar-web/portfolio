@@ -28,10 +28,9 @@ RewriteRule ^[0-9]{4}/[0-9]{2}/[0-9]{2}/[^/]+/?$ /works/ [R=301,L]
 # カテゴリ一覧（/category/スラッグ/ → /works/category/ID/）
 RewriteRule ^category/lp/?$ /works/category/lp/ [R=301,L]
 RewriteRule ^category/wp/?$ /works/category/wp/ [R=301,L]
-RewriteRule ^category/client/?$ /works/category/client/ [R=301,L]
-RewriteRule ^category/uncategorized/?$ /works/category/other/ [R=301,L]
 RewriteRule ^category/demo/?$ /works/category/demo/ [R=301,L]
-# 非公開実績（/category/private/）など上記以外のカテゴリは制作実績一覧へ
+# 上記以外のカテゴリ（お客様案件 client・未分類 uncategorized・非公開実績 private）は、
+# Astro 版に同じカテゴリがないので制作実績一覧へ
 RewriteRule ^category/ /works/ [R=301,L]
 
 # WordPress の RSS フィードはトップへ

@@ -1,25 +1,20 @@
 ---
 // 制作実績一覧（WordPress テーマの home.php / category.php / template/summary.php に相当）
-// 非公開実績はカードに出さず、showPrivateTable を付けたページだけ「その他の実績」の表にまとめて出す
+// 非公開実績（private-works API）は、privateWorks を渡したページだけ「その他の実績」の表にまとめて出す
 // （2023/11〜2024/05 の WordPress テーマ archive-works.php と同じ見せ方）
 import LowerTop from './LowerTop.astro';
 import LowerContact from './LowerContact.astro';
-import { CATEGORIES, PRIVATE_CATEGORY_ID, imageSrcset, imageUrl, isPrivateWork, type Work } from '../lib/microcms';
+import { CATEGORIES, imageSrcset, imageUrl, type PrivateWork, type Work } from '../lib/microcms';
 
 interface Props {
   works: Work[];
   /** 選択中のカテゴリ ID（すべての場合は未指定） */
   currentCategoryId?: string;
-  /** 非公開実績の表（その他の実績）を出すか */
-  showPrivateTable?: boolean;
+  /** 「その他の実績」の表に出す非公開実績（表を出さないページでは未指定） */
+  privateWorks?: PrivateWork[];
 }
 
-const { works, currentCategoryId, showPrivateTable = false } = Astro.props;
-
-const publicWorks = works.filter((work) => !isPrivateWork(work));
-const privateWorks = showPrivateTable ? works.filter(isPrivateWork) : [];
-// 絞り込みナビには「非公開実績」を出さない
-const navCategories = CATEGORIES.filter((category) => category.id !== PRIVATE_CATEGORY_ID);
+const { works, currentCategoryId, privateWorks = [] } = Astro.props;
 ---
 
 <LowerTop title="Works" />
@@ -32,7 +27,7 @@ const navCategories = CATEGORIES.filter((category) => category.id !== PRIVATE_CA
           <a href="/works/" class="p-works-nav__link">All</a><!-- /.p-works-nav__link -->
         </li>
         {
-          navCategories.map((category) => (
+          CATEGORIES.map((category) => (
             <li class:list={['p-works-nav__item', { selected: category.id === currentCategoryId }]}>
               <a href={`/works/category/${category.id}/`} class="p-works-nav__link">{category.name}</a>
             </li>
@@ -45,7 +40,7 @@ const navCategories = CATEGORIES.filter((category) => category.id !== PRIVATE_CA
       <div class="p-works-contents__inner l-inner">
         <div class="p-works-contents__wrapper">
           {
-            publicWorks.map((work) => (
+            works.map((work) => (
               <a href={`/works/${work.id}/`} class="p-works-contents__item">
                 <figure class="p-works-contents__img">
                   {!work.thumbnail ? (
