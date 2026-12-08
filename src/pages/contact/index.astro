@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LowerTop from '../../components/LowerTop.astro';
-import { PUBLIC_FORM_ENDPOINT } from 'astro:env/client';
 
-// Contact Form 7 の代わりに、外部フォームサービス（Formspree など）へ送信する
+// Contact Form 7 の代わりに、サーバーの PHP（public/contact/send.php）へ送信する
 const fields = [
   { name: 'name', label: 'お名前', type: 'text', required: true, placeholder: '例 : 鈴木　太郎', autocomplete: 'name' },
   { name: 'kana', label: 'フリガナ', type: 'text', required: true, placeholder: '例 : スズキ　タロウ', autocomplete: 'off' },
@@ -28,9 +27,8 @@ const fields = [
         </p><!-- /.p-lower-contact__text -->
       </div><!-- /.p-lower-contact__textWrapper -->
       <div class="p-lower-contact__area">
-        <form id="js-contact-form" action={PUBLIC_FORM_ENDPOINT} method="post" aria-label="コンタクトフォーム">
-          <input type="hidden" name="_subject" value="【Code:HOSHI】お問い合わせがありました" />
-          <!-- スパム対策（人には見えない入力欄。入力があれば送信先で破棄される） -->
+        <form id="js-contact-form" action="/contact/send.php" method="post" aria-label="コンタクトフォーム">
+          <!-- スパム対策（人には見えない入力欄。入力があれば送信先でメールを送らずに終える） -->
           <input type="text" name="_gotcha" class="p-contact-form__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <dl class="p-lower-contact__list p-contact-list">
             {

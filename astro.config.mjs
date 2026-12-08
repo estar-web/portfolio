@@ -20,8 +20,6 @@ export default defineConfig({
       // 未設定の場合は src/data/fixtures のローカルデータでビルドする
       MICROCMS_SERVICE_DOMAIN: envField.string({ context: 'server', access: 'secret', optional: true }),
       MICROCMS_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
-      // お問い合わせフォームの送信先（Formspree などのエンドポイント）
-      PUBLIC_FORM_ENDPOINT: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
 });

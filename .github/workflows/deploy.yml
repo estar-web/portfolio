@@ -34,12 +34,11 @@ jobs:
         env:
           MICROCMS_SERVICE_DOMAIN: ${{ secrets.MICROCMS_SERVICE_DOMAIN }}
           MICROCMS_API_KEY: ${{ secrets.MICROCMS_API_KEY }}
-          PUBLIC_FORM_ENDPOINT: ${{ secrets.PUBLIC_FORM_ENDPOINT }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         # 仮データのまま本番へ出さないよう、未設定なら止める
         run: |
-          for name in MICROCMS_SERVICE_DOMAIN MICROCMS_API_KEY PUBLIC_FORM_ENDPOINT DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+          for name in MICROCMS_SERVICE_DOMAIN MICROCMS_API_KEY DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
             if [ -z "${!name}" ]; then echo "::error::Secret $name が未設定です"; exit 1; fi
           done
 
@@ -47,7 +46,6 @@ jobs:
         env:
           MICROCMS_SERVICE_DOMAIN: ${{ secrets.MICROCMS_SERVICE_DOMAIN }}
           MICROCMS_API_KEY: ${{ secrets.MICROCMS_API_KEY }}
-          PUBLIC_FORM_ENDPOINT: ${{ secrets.PUBLIC_FORM_ENDPOINT }}
         run: npm run build
 
       - name: Deploy with rsync

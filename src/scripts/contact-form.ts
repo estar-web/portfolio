@@ -1,28 +1,22 @@
-// お問い合わせフォームを外部フォームサービスへ送信し、完了したら送信完了ページへ移動する
-import { PUBLIC_FORM_ENDPOINT } from 'astro:env/client';
-
+// お問い合わせフォームをサーバーの PHP（public/contact/send.php）へ送信し、完了したら送信完了ページへ移動する
+// （JavaScript が動かない環境では、フォームの通常の送信で PHP が送信完了ページへ移動させる）
 const form = document.querySelector<HTMLFormElement>('#js-contact-form');
-const status = document.querySelector<HTMLElement>('#js-contact-status');
+const statusArea = document.querySelector<HTMLElement>('#js-contact-status');
 const submitButton = form?.querySelector<HTMLInputElement>('[type="submit"]');
 
 const showStatus = (message: string) => {
-  if (status) status.textContent = message;
+  if (statusArea) statusArea.textContent = message;
 };
 
 form?.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!form.reportValidity()) return;
 
-  if (!PUBLIC_FORM_ENDPOINT) {
-    showStatus('現在フォームの送信先が設定されていません。お手数ですが LINE からご連絡ください。');
-    return;
-  }
-
   showStatus('');
   if (submitButton) submitButton.disabled = true;
 
   try {
-    const response = await fetch(PUBLIC_FORM_ENDPOINT, {
+    const response = await fetch(form.action, {
       method: 'POST',
       body: new FormData(form),
       headers: { Accept: 'application/json' },

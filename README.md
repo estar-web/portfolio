@@ -9,7 +9,7 @@ https://free-star-work.com/ のソースです。WordPress のオリジナルテ
 | 制作実績の管理 | microCMS（制作実績 `works` と非公開実績 `private-works` の 2 API） |
 | スタイル | Sass + PostCSS（autoprefixer / css-declaration-sorter / postcss-sort-media-queries） |
 | スライダー | Swiper |
-| お問い合わせ | 外部フォームサービス（Formspree など）へ送信 |
+| お問い合わせ | サーバーの PHP でメール送信（通知と自動返信） |
 
 ```
 src/
@@ -20,11 +20,11 @@ src/
   data/fixtures/    … 仮データ兼、移行データ（WordPress から抽出した実績 20 件）
   scripts/          … ブラウザで動く JS（メニュー、スライダー、フォーム送信）
   styles/           … WordPress テーマから移した SCSS
-public/             … 画像・.htaccess（旧 URL からの転送）
+public/             … 画像・.htaccess（旧 URL からの転送）・お問い合わせの送信（contact/send.php）
 microcms/schema/    … microCMS にインポートする API スキーマ
 microcms/thumbnails/ … 移行時に WordPress の画像の代わりに登録するサムネイル
 scripts/            … 移行スクリプト・デプロイスクリプト
-deploy/             … rsync で消してはいけないファイルの一覧
+deploy/             … rsync で消してはいけないファイルの一覧・お問い合わせの設定ファイルの見本
 ```
 
 ## 開発
@@ -60,7 +60,6 @@ npm run build
 | `MICROCMS_SERVICE_DOMAIN` | microCMS のサービスID |
 | `MICROCMS_API_KEY` | 読み取り用 API キー（GET 権限のみ） |
 | `MICROCMS_WRITE_API_KEY` | 移行スクリプト専用（PUT 権限＋メディアのアップロード権限） |
-| `PUBLIC_FORM_ENDPOINT` | お問い合わせフォームの送信先 URL |
 
 ## microCMS の準備
 
@@ -115,11 +114,40 @@ npm run build
 
 ## お問い合わせフォーム
 
-Contact Form 7 の代わりに、外部のフォームサービスへ送信します（Formspree を想定）。
+Contact Form 7 の代わりに、サーバーの PHP（`public/contact/send.php`）でメールを送ります。外部のサービスは使いません。
 
-1. Formspree でフォームを作り、送信先 URL（`https://formspree.io/f/xxxxxxxx`）を `PUBLIC_FORM_ENDPOINT` に設定します。
-2. 送信に成功すると `/contact/thanks/` に移動します。失敗したときはフォームの下に案内が出ます。
-3. 送信される項目名：`name`（お名前）、`kana`（フリガナ）、`company`（会社名）、`email`、`tel`、`message`。`_gotcha` はスパム対策用の見えない欄です。
+- 送信すると、サイト運営者に通知メールが届き（返信するとお問い合わせした方へ返せます）、お問い合わせした方には自動返信メールが届きます。
+- 成功すると `/contact/thanks/` に移動します。失敗したときはフォームの下に案内が出ます。JavaScript が動かない環境でも送信できます。
+- PHP 7.4 以降で使える書き方にしています（手元で動きを確かめたのは PHP 8.4 です）。
+
+### 設定ファイルを置く
+
+受信用のメールアドレスなどは、公開リポジトリに載せないよう、サーバーにだけ置く `contact-config.php` に書きます。
+
+1. `deploy/contact-config.example.php` をコピーして `contact-config.php` という名前にし、値を書き換えます。
+   - `to`：通知を受け取るアドレス
+   - `from`：送信元のアドレス。サイトのドメインで実際に受信できるアドレスにします（迷惑メール扱いを避けるため。自動返信への返信もここに届きます）
+   - 件名・自動返信の文面：WordPress の Contact Form 7 の「メール」タブの内容に合わせます
+2. サーバーの **ドキュメントルートの 1 つ上** に置きます（例：ドキュメントルートが `/home/ユーザー名/ドメイン/public_html` なら `/home/ユーザー名/ドメイン/contact-config.php`）。ドキュメントルートの外なので、ブラウザからは見えず、rsync のデプロイでも消えません。
+3. 同じ場所に、送信数の記録用ディレクトリ `contact-data/` が自動で作られます（IP アドレスはハッシュにして記録します）。
+
+設定ファイルがない・アドレスが正しくないときは送信せず、フォームに失敗の案内を出します（理由はサーバーのエラーログに残します）。
+
+### いたずら対策
+
+- 人には見えない入力欄（`_gotcha`）に入力があれば、送ったふりだけしてメールは送りません。
+- ほかのサイトのページからの送信、改行を含む 1 行の欄（メールヘッダーの書き換え対策）、長すぎる入力は受け付けません。
+- 自動返信を悪用した大量送信を防ぐため、同じ IP アドレスから 10 分間に 3 通、サイト全体で 1 時間に 20 通までにしています（`contact-config.php` の `limit_per_ip`・`limit_per_hour` で変えられます）。
+
+### 手元で試す
+
+`npm run dev` では PHP が動かないので、送信は失敗の案内になります。送信まで試すときは、ビルドした `dist/` を PHP の開発サーバーで開きます。メールを実際に送らないよう、`sendmail_path` を「受け取った内容をファイルに書くだけのスクリプト」に向けてください。
+
+```bash
+php -d sendmail_path=/path/to/fake-sendmail.sh -d opcache.enable=0 -S 127.0.0.1:8090 -t /path/to/site/public_html
+```
+
+`/path/to/site/public_html` に `dist/` の中身を、`/path/to/site/contact-config.php` に設定ファイルを置きます。
 
 ## デプロイ
 
@@ -143,16 +171,17 @@ scripts/deploy.sh --execute
 
 `.github/workflows/deploy.yml` が、master への push・手動実行・microCMS の Webhook でビルドと rsync を行います。**本番切り替えまでは動かないよう止めてあります**（リポジトリの Variables で `DEPLOY_ENABLED` を `true` にすると有効）。
 
-- Secrets：`MICROCMS_SERVICE_DOMAIN`、`MICROCMS_API_KEY`、`PUBLIC_FORM_ENDPOINT`、`DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_PORT`、`DEPLOY_DOCROOT`、`DEPLOY_SSH_KEY`（デプロイ用の秘密鍵）、`DEPLOY_KNOWN_HOSTS`（`ssh-keyscan -p ポート ホスト` の結果）
+- Secrets：`MICROCMS_SERVICE_DOMAIN`、`MICROCMS_API_KEY`、`DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_PORT`、`DEPLOY_DOCROOT`、`DEPLOY_SSH_KEY`（デプロイ用の秘密鍵）、`DEPLOY_KNOWN_HOSTS`（`ssh-keyscan -p ポート ホスト` の結果）
 - microCMS 側：`works` と `private-works` の両方の API で「API設定 → Webhook → GitHub Actions」を追加し、トリガーイベント名を `microcms_update` にします。GitHub のトークンは、このリポジトリの Contents に読み書き権限を付けた fine-grained token を使います。
 
 ## WordPress からの切り替え手順
 
 1. microCMS の準備と移行を済ませ、実データで `npm run build` が通ることを確認する。
-2. Formspree を設定し、ローカルで送信テストをする。
+2. WordPress の Contact Form 7 の「メール」タブの内容（送信先・件名・自動返信の文面）を控え、`contact-config.php` を作ってサーバーのドキュメントルートの 1 つ上に置く（「お問い合わせフォーム」を参照）。
 3. サーバーのドキュメントルートを一覧し、`deploy/rsync-exclude.txt` を確定する。サーバーの既存 `.htaccess`（HTTPS 転送など）と `public/.htaccess` を見比べ、必要な設定を移す。
 4. `scripts/deploy.sh` の dry-run で転送・削除の内容を確認してから反映する。
 5. 旧 URL の転送（下表）と各ページを確認し、Search Console に `/sitemap-index.xml` を送信する。
+   お問い合わせフォームから試しに送信し、通知と自動返信が届くこと（迷惑メールフォルダに入らないこと）を確かめる。
 6. WordPress 本体を削除するかどうかは、問題がないことを確認してから判断する。
 
 ### URL の変更
@@ -171,6 +200,7 @@ scripts/deploy.sh --execute
 - カテゴリを、お客様案件・その他・非公開実績から、サイトの種類（サービスサイト・コーポレートサイト・ブランドサイト・店舗サイト）に変えました。LP・WordPress・デモサイトはそのままです。
 - 非公開実績は、ダミー画像のカードと詳細ページをやめ、別の API（`private-works`）で管理して、実績一覧の下の「その他の実績」の表にまとめました（2023 年 11 月〜2024 年 5 月の WordPress テーマと同じ見せ方です。当時の表にあった、ログイン中だけ出る URL の列は、静的サイトにはログインがないためなくしました）。
 - 実績詳細の「目安価格（税抜）」は出さないことにし、microCMS の項目からも外しました。
+- お問い合わせは、Contact Form 7 から、サーバーの PHP（`public/contact/send.php`）での送信に変えました。通知と自動返信は Contact Form 7 と同じく、このサーバーから送ります。reCAPTCHA の代わりに、見えない入力欄と送信数の上限でいたずらを防ぎます。
 - フッターの Works リンクが `/work/`（存在しないページ）になっていたのを `/works/` に直しました。
 - トップの Skills（3 項目）と、Check セクションを載せない構成は、公開中のサイトに合わせています。Check セクションへのナビのリンクも外しました。
 - All in One SEO の代わりに、タイトル・説明文・OGP・canonical・サイトマップを Astro 側で出力しています。
