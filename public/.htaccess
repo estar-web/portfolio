@@ -1,13 +1,59 @@
-# WordPress 時代の URL から、Astro 版の URL への恒久的な転送（301）
+# 公開フォルダ（public_html）直下の .htaccess
 #
-# ※ 本番切り替え時は、サーバーにある既存の .htaccess（HTTPS への転送などの設定）と
-#   見比べ、必要な設定をこのファイルへ移してから反映すること。
+# このサーバーの公開フォルダには、Astro 版のポートフォリオのほかに、テスト環境やサブドメインのサイトが
+# 同居している。この .htaccess は下のフォルダ（サブドメインのフォルダを含む）にも効くので、
+# Astro 版の設定は free-star-work.com へのアクセスにだけ効かせる。
+#
+# http → https、www あり → なしの転送は、サーバー側で行われている（ここでは扱わない）。
 
-ErrorDocument 404 /404.html
+# ---- 切り替え前からサーバーにあった設定（同居しているサイトのために残す） ----------------
+
+# Xserver の WordPress 用のコメントスパム対策
+SetEnvIf Request_URI ".*" WpCommentDeny
+
+# Wordfence WAF
+<Files ".user.ini">
+<IfModule mod_authz_core.c>
+	Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+	Order deny,allow
+	Deny from all
+</IfModule>
+</Files>
+
+# END Wordfence WAF
+
+#SITEGUARD_PLUGIN_SETTINGS_START
+#==== SITEGUARD_RENAME_LOGIN_SETTINGS_START
+<IfModule mod_rewrite.c>
+    RewriteEngine on
+    RewriteBase /
+    RewriteRule ^wp-signup\.php 404-siteguard [L]
+    RewriteRule ^wp-activate\.php 404-siteguard [L]
+    RewriteRule ^v0rt3x(.*)$ wp-login.php$1 [L]
+</IfModule>
+#==== SITEGUARD_RENAME_LOGIN_SETTINGS_END
+#SITEGUARD_PLUGIN_SETTINGS_END
+
+# ---- Astro 版（free-star-work.com だけ） -----------------------------------------------
+# WordPress 版の「存在しない URL はすべて index.php へ」という振り分けは外した。
+
+<If "%{HTTP_HOST} =~ /^(www\.)?free-star-work\.com$/i">
+  ErrorDocument 404 /404.html
+  # 公開フォルダに WordPress の index.php が残っていても、Astro 版の index.html を先に使う
+  DirectoryIndex index.html index.php
+</If>
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteBase /
+
+# ほかのホスト（サブドメインのテスト環境など）には、ここから下の転送を効かせない
+RewriteCond %{HTTP_HOST} !^(www\.)?free-star-work\.com$ [NC]
+RewriteRule ^ - [L]
+
+# WordPress 時代の URL から、Astro 版の URL への恒久的な転送（301）
 
 # 制作実績の詳細ページ（/年/月/日/スラッグ/ → /works/ID/）
 RewriteRule ^2025/05/04/createe/?$ /works/createe/ [R=301,L]
