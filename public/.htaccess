@@ -5,11 +5,12 @@
 # Astro 版の設定は free-star-work.com へのアクセスにだけ効かせる。
 
 # ---- 切り替え前からサーバーにあった設定（同居しているサイトのために残す） ----------------
+# 旧ポートフォリオの WordPress（とそのプラグインの設定）は 2026/12/15 に削除した。
 
-# Xserver の WordPress 用のコメントスパム対策
+# Xserver の WordPress 用のコメントスパム対策（同居しているテスト環境の WordPress 向け）
 SetEnvIf Request_URI ".*" WpCommentDeny
 
-# Wordfence WAF
+# サーバーの PHP 設定ファイル（.user.ini）をブラウザから見せない（もとは Wordfence が入れた設定）
 <Files ".user.ini">
 <IfModule mod_authz_core.c>
 	Require all denied
@@ -20,26 +21,12 @@ SetEnvIf Request_URI ".*" WpCommentDeny
 </IfModule>
 </Files>
 
-# END Wordfence WAF
-
-#SITEGUARD_PLUGIN_SETTINGS_START
-#==== SITEGUARD_RENAME_LOGIN_SETTINGS_START
-<IfModule mod_rewrite.c>
-    RewriteEngine on
-    RewriteBase /
-    RewriteRule ^wp-signup\.php 404-siteguard [L]
-    RewriteRule ^wp-activate\.php 404-siteguard [L]
-    RewriteRule ^v0rt3x(.*)$ wp-login.php$1 [L]
-</IfModule>
-#==== SITEGUARD_RENAME_LOGIN_SETTINGS_END
-#SITEGUARD_PLUGIN_SETTINGS_END
-
 # ---- Astro 版（free-star-work.com だけ） -----------------------------------------------
 # WordPress 版の「存在しない URL はすべて index.php へ」という振り分けは外した。
 
 <If "%{HTTP_HOST} =~ /^(www\.)?free-star-work\.com$/i">
   ErrorDocument 404 /404.html
-  # 公開フォルダに WordPress の index.php が残っていても、Astro 版の index.html を先に使う
+  # Astro 版の index.html を先に使う（index.php は同居している PHP のサイト向けに残す）
   DirectoryIndex index.html index.php
 </If>
 
@@ -83,4 +70,7 @@ RewriteRule ^category/ /works/ [R=301,L]
 
 # WordPress の RSS フィードはトップへ
 RewriteRule ^(.*/)?feed/?$ / [R=301,L]
+
+# WordPress（All in One SEO）のサイトマップは、Astro 版のサイトマップへ
+RewriteRule ^(sitemap|sitemap_index|wp-sitemap)\.xml$ /sitemap-index.xml [R=301,L]
 </IfModule>

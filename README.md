@@ -176,13 +176,17 @@ scripts/deploy.sh --execute
 
 ## WordPress からの切り替え手順
 
+> **2026/12/15 に切り替え済み。** サーバーへの接続が FTP しかなかったため、`dist/` を FTPS で公開フォルダへ送りました（削除はせず、送ったあと取得し直して一致を確認）。そのあと、旧ポートフォリオの WordPress 本体（公開フォルダ直下のコアファイルと `wp-admin/`・`wp-includes/`・`wp-content/`、All in One SEO が作った `llms.txt`）を削除しました。
+>
+> 公開フォルダには、テスト環境やサブドメインのサイト（`takcafe/`・`tech/`・`*-test/`・`*.free-star-work.com/` など）が同居しています。反映するときは、Astro 版のファイル以外に触れないよう注意してください。`public/.htaccess` の Astro 版の設定は、free-star-work.com へのアクセスにだけ効くようにしてあります。
+
 1. microCMS の準備と移行を済ませ、実データで `npm run build` が通ることを確認する。
 2. WordPress の Contact Form 7 の「メール」タブの内容（送信先・件名・自動返信の文面）を控え、`contact-config.php` を作ってサーバーのドキュメントルートの 1 つ上に置く（「お問い合わせフォーム」を参照）。
 3. サーバーのドキュメントルートを一覧し、`deploy/rsync-exclude.txt` を確定する。サーバーの既存 `.htaccess`（HTTPS 転送など）と `public/.htaccess` を見比べ、必要な設定を移す。
 4. `scripts/deploy.sh` の dry-run で転送・削除の内容を確認してから反映する。
 5. 旧 URL の転送（下表）と各ページを確認し、Search Console に `/sitemap-index.xml` を送信する。
    お問い合わせフォームから試しに送信し、通知と自動返信が届くこと（迷惑メールフォルダに入らないこと）を確かめる。
-6. WordPress 本体を削除するかどうかは、問題がないことを確認してから判断する。
+6. 問題がないことを確かめてから、WordPress 本体のファイルを削除する。データベースと MySQL ユーザーは、サーバーパネルの「MySQL 設定」で削除する（同居しているテスト環境の WordPress は、それぞれ別のデータベースを使っている）。
 
 ### URL の変更
 
