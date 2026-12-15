@@ -3,8 +3,6 @@
 # このサーバーの公開フォルダには、Astro 版のポートフォリオのほかに、テスト環境やサブドメインのサイトが
 # 同居している。この .htaccess は下のフォルダ（サブドメインのフォルダを含む）にも効くので、
 # Astro 版の設定は free-star-work.com へのアクセスにだけ効かせる。
-#
-# http → https、www あり → なしの転送は、サーバー側で行われている（ここでは扱わない）。
 
 # ---- 切り替え前からサーバーにあった設定（同居しているサイトのために残す） ----------------
 
@@ -52,6 +50,11 @@ RewriteBase /
 # ほかのホスト（サブドメインのテスト環境など）には、ここから下の転送を効かせない
 RewriteCond %{HTTP_HOST} !^(www\.)?free-star-work\.com$ [NC]
 RewriteRule ^ - [L]
+
+# http → https、www あり → なし（WordPress 版では WordPress がしていた転送を引き継ぐ）
+RewriteCond %{HTTPS} !on [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://free-star-work.com%{REQUEST_URI} [R=301,L]
 
 # WordPress 時代の URL から、Astro 版の URL への恒久的な転送（301）
 
