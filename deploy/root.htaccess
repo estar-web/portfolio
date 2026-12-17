@@ -1,0 +1,100 @@
+# 公開フォルダ（public_html）直下の .htaccess
+#
+# このサーバーの公開フォルダには、Astro 版のポートフォリオのほかに、テスト環境やサブドメインのサイトが
+# 同居している。この .htaccess は下のフォルダ（サブドメインのフォルダを含む）にも効くので、
+# Astro 版の設定は free-star-work.com へのアクセスにだけ効かせる。
+#
+# Astro 版のファイル（dist/ の中身）は公開フォルダの portfolio/ に置き、URL はルートのまま
+# portfolio/ から出す。デプロイが触るのは portfolio/ の中だけなので、同居しているサイトには影響しない。
+#
+# このファイルはビルドにもデプロイにも含まれない。変えたときは、サーバーの公開フォルダ直下の
+# .htaccess を手で置き換える（README の「デプロイ」を参照）。
+
+# ---- 切り替え前からサーバーにあった設定（同居しているサイトのために残す） ----------------
+# 旧ポートフォリオの WordPress（とそのプラグインの設定）は 2026/12/15 に削除した。
+
+# Xserver の WordPress 用のコメントスパム対策（同居しているテスト環境の WordPress 向け）
+SetEnvIf Request_URI ".*" WpCommentDeny
+
+# サーバーの PHP 設定ファイル（.user.ini）をブラウザから見せない（もとは Wordfence が入れた設定）
+<Files ".user.ini">
+<IfModule mod_authz_core.c>
+	Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+	Order deny,allow
+	Deny from all
+</IfModule>
+</Files>
+
+# ---- Astro 版（free-star-work.com だけ） -----------------------------------------------
+# WordPress 版の「存在しない URL はすべて index.php へ」という振り分けは外した。
+
+<If "%{HTTP_HOST} =~ /^(www\.)?free-star-work\.com$/i">
+  ErrorDocument 404 /portfolio/404.html
+  # Astro 版の index.html を先に使う（index.php は同居している PHP のサイト向けに残す）
+  DirectoryIndex index.html index.php
+</If>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# ほかのホスト（サブドメインのテスト環境など）には、ここから下の転送を効かせない
+RewriteCond %{HTTP_HOST} !^(www\.)?free-star-work\.com$ [NC]
+RewriteRule ^ - [L]
+
+# http → https、www あり → なし（WordPress 版では WordPress がしていた転送を引き継ぐ）
+RewriteCond %{HTTPS} !on [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://free-star-work.com%{REQUEST_URI} [R=301,L]
+
+# /portfolio/… を直接開いたときは、ルートの URL へ（同じページを 2 つの URL で出さない）
+# THE_REQUEST はブラウザが送ったままの URL なので、下で portfolio/ へ回したものや 404 ページには効かない。
+RewriteCond %{THE_REQUEST} ^\S+\s/portfolio(/|\?|\s)
+RewriteRule ^portfolio/?(.*)$ /$1 [R=301,L]
+
+# WordPress 時代の URL から、Astro 版の URL への恒久的な転送（301）
+
+# 制作実績の詳細ページ（/年/月/日/スラッグ/ → /works/ID/）
+RewriteRule ^2025/05/04/createe/?$ /works/createe/ [R=301,L]
+RewriteRule ^2025/04/15/samot/?$ /works/samot/ [R=301,L]
+RewriteRule ^2025/04/15/tokuzo/?$ /works/tokuzo/ [R=301,L]
+RewriteRule ^2025/04/15/comot/?$ /works/comot/ [R=301,L]
+RewriteRule ^2025/04/15/takcafe/?$ /works/takcafe/ [R=301,L]
+RewriteRule ^2025/04/10/tokujob/?$ /works/tokujob/ [R=301,L]
+RewriteRule ^2025/04/09/e廃車コーポレートサイト/?$ /works/e-haisha/ [R=301,L]
+RewriteRule ^2025/04/09/sobolon/?$ /works/sobolon/ [R=301,L]
+RewriteRule ^2025/04/09/dogteethsmile/?$ /works/dogteethsmile/ [R=301,L]
+RewriteRule ^2025/03/10/demo-lp/?$ /works/demo-lp/ [R=301,L]
+RewriteRule ^2025/03/09/portfolio/?$ /works/portfolio/ [R=301,L]
+# 上記以外の旧記事 URL（非公開実績や、サイトの公開が終わって外した実績の記事を含む）は制作実績一覧へ
+RewriteRule ^[0-9]{4}/[0-9]{2}/[0-9]{2}/[^/]+/?$ /works/ [R=301,L]
+
+# カテゴリ一覧（/category/スラッグ/ → /works/category/ID/）
+RewriteRule ^category/lp/?$ /works/category/lp/ [R=301,L]
+RewriteRule ^category/wp/?$ /works/category/wp/ [R=301,L]
+RewriteRule ^category/demo/?$ /works/category/demo/ [R=301,L]
+# 上記以外のカテゴリ（お客様案件 client・未分類 uncategorized・非公開実績 private）は、
+# Astro 版に同じカテゴリがないので制作実績一覧へ
+RewriteRule ^category/ /works/ [R=301,L]
+
+# WordPress の RSS フィードはトップへ
+RewriteRule ^(.*/)?feed/?$ / [R=301,L]
+
+# WordPress（All in One SEO）のサイトマップは、Astro 版のサイトマップへ
+RewriteRule ^(sitemap|sitemap_index|wp-sitemap)\.xml$ /sitemap-index.xml [R=301,L]
+
+# ---- Astro 版のファイルを portfolio/ から出す ------------------------------------------
+
+# 末尾に / のないフォルダの URL（/works など）は、/ を付けた URL へ
+# （Apache に任せると、/portfolio/ 付きの URL へ転送されてしまうため）
+RewriteCond %{DOCUMENT_ROOT}/portfolio/$1 -d
+RewriteRule ^(.*[^/])$ /$1/ [R=301,L]
+
+# portfolio/ にあるファイル・フォルダだけを portfolio/ から出す（URL はルートのまま）。
+# portfolio/ にないもの（同居しているサイトのフォルダなど）は、これまでどおり公開フォルダから出す。
+RewriteCond %{DOCUMENT_ROOT}/portfolio/$1 -f [OR]
+RewriteCond %{DOCUMENT_ROOT}/portfolio/$1 -d
+RewriteRule ^(.*)$ /portfolio/$1 [END]
+</IfModule>

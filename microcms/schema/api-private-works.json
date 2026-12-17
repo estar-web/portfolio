@@ -1,0 +1,58 @@
+{
+  "apiFields": [
+    {
+      "fieldId": "title",
+      "name": "管理用タイトル",
+      "kind": "text",
+      "description": "管理画面で見分けるための名前です。サイトには表示されないので、実際の社名を書いても構いません",
+      "required": false,
+      "isUnique": false
+    },
+    {
+      "fieldId": "customer",
+      "name": "サイト概要",
+      "kind": "text",
+      "description": "実績一覧の「その他の実績」の表の「サイト概要」に表示されます。社名は伏せて書いてください（例: 福祉事業会社コーポレートサイト）",
+      "required": true,
+      "isUnique": false
+    },
+    {
+      "fieldId": "area",
+      "name": "担当領域",
+      "kind": "select",
+      "description": "複数選べます。表の「業務内容」に「デザイン、コーディング」のように並べて表示されます",
+      "required": false,
+      "selectItems": [
+        {
+          "id": "mngyUPrj95",
+          "value": "ディレクション"
+        },
+        {
+          "id": "55tU8XlsUq",
+          "value": "デザイン"
+        },
+        {
+          "id": "RF3em3Eeqp",
+          "value": "コーディング"
+        }
+      ],
+      "multipleSelect": true
+    },
+    {
+      "fieldId": "pages",
+      "name": "担当ページ数",
+      "kind": "number",
+      "description": "数字のみ（例: 3）。表に「3ページ」と表示されます",
+      "required": false
+    },
+    {
+      "fieldId": "period",
+      "name": "制作期間",
+      "kind": "text",
+      "description": "表の「期間」に表示されます（例: 約1ヶ月）",
+      "required": false,
+      "isUnique": false
+    }
+  ],
+  "customFields": []
+}

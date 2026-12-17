@@ -1,0 +1,111 @@
+{
+  "apiFields": [
+    {
+      "fieldId": "title",
+      "name": "管理用タイトル",
+      "kind": "text",
+      "description": "管理画面で見分けるための名前です。サイトには表示されません",
+      "required": true,
+      "isUnique": false
+    },
+    {
+      "fieldId": "customer",
+      "name": "クライアント様 / 案件概要",
+      "kind": "text",
+      "description": "一覧のカード・詳細ページの見出しと、ページタイトルに表示されます",
+      "required": true,
+      "isUnique": false
+    },
+    {
+      "fieldId": "thumbnail",
+      "name": "サムネイル",
+      "kind": "media",
+      "description": "一覧のカード・トップのスライダー・詳細ページに表示されます",
+      "required": false
+    },
+    {
+      "fieldId": "categories",
+      "name": "カテゴリ",
+      "kind": "select",
+      "description": "複数選べます。絞り込みナビの各カテゴリの一覧に表示されます。選択肢を増やす・文言を変えるときは src/lib/microcms.ts の CATEGORIES も直してください",
+      "required": true,
+      "selectItems": [
+        {
+          "id": "MiaCCSvFPI",
+          "value": "LP"
+        },
+        {
+          "id": "3SCwjAhYJW",
+          "value": "WordPress"
+        },
+        {
+          "id": "sR2zlrGP7C",
+          "value": "サービスサイト"
+        },
+        {
+          "id": "2AbMo39WRW",
+          "value": "コーポレートサイト"
+        },
+        {
+          "id": "rr7EiFna-A",
+          "value": "デモサイト"
+        },
+        {
+          "id": "8bY5qX4knN",
+          "value": "ブランドサイト"
+        },
+        {
+          "id": "zffnlT5fwc",
+          "value": "店舗サイト"
+        }
+      ],
+      "multipleSelect": true
+    },
+    {
+      "fieldId": "url",
+      "name": "サイトURL",
+      "kind": "text",
+      "description": "詳細ページに表示されます",
+      "required": false,
+      "isUnique": false
+    },
+    {
+      "fieldId": "area",
+      "name": "担当領域",
+      "kind": "select",
+      "description": "複数選べます。詳細ページに「デザイン、コーディング」のように並べて表示されます",
+      "required": false,
+      "selectItems": [
+        {
+          "id": "MkZb6j_Hgr",
+          "value": "ディレクション"
+        },
+        {
+          "id": "J9kP0UlKKd",
+          "value": "デザイン"
+        },
+        {
+          "id": "4tYrDTA0uo",
+          "value": "コーディング"
+        }
+      ],
+      "multipleSelect": true
+    },
+    {
+      "fieldId": "period",
+      "name": "制作期間",
+      "kind": "text",
+      "required": false,
+      "isUnique": false,
+      "description": "詳細ページに表示されます"
+    },
+    {
+      "fieldId": "comment",
+      "name": "コメント",
+      "kind": "textArea",
+      "description": "トップのスライダーと詳細ページに表示されます。改行はそのまま反映されます",
+      "required": false
+    }
+  ],
+  "customFields": []
+}
