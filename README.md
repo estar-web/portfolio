@@ -20,11 +20,11 @@ src/
   data/fixtures/    … 仮データ兼、移行データ（WordPress から抽出した実績 20 件）
   scripts/          … ブラウザで動く JS（メニュー、スライダー、フォーム送信）
   styles/           … WordPress テーマから移した SCSS
-public/             … 画像・.htaccess（旧 URL からの転送）・お問い合わせの送信（contact/send.php）
+public/             … 画像・robots.txt・お問い合わせの送信（contact/send.php）
 microcms/schema/    … microCMS にインポートする API スキーマ
 microcms/thumbnails/ … 移行時に WordPress の画像の代わりに登録するサムネイル
 scripts/            … 移行スクリプト・デプロイスクリプト
-deploy/             … rsync で消してはいけないファイルの一覧・お問い合わせの設定ファイルの見本
+deploy/             … 公開フォルダ直下の .htaccess（root.htaccess）・お問い合わせの設定ファイルの見本
 ```
 
 ## 開発
@@ -151,13 +151,19 @@ php -d sendmail_path=/path/to/fake-sendmail.sh -d opcache.enable=0 -S 127.0.0.1:
 
 ## デプロイ
 
-今のサーバーのドキュメントルートへ、`dist/` を rsync で差分転送します。
+Astro 版のファイル（`dist/` の中身）は、サーバーの公開フォルダ（ドキュメントルート）の **`portfolio/`** に置きます。URL はルートのままで、公開フォルダ直下の `.htaccess`（`deploy/root.htaccess`）が `portfolio/` から出しています（`/portfolio/…` を直接開くと、ルートの URL へ転送されます）。
 
-> WordPress 時代の `.env` の接続設定は FTP（ポート 21）です。rsync には SSH 接続が必要なので、サーバー側で SSH を有効にして公開鍵を登録してください。SSH が使えないサーバーの場合は、デプロイ方法（FTP/SFTP での差分反映）を見直します。`deploy/rsync-exclude.txt` に書いたもの（`/sobolon/`、`/demo-lp/` など、サーバーにだけあるもの）は転送も削除もされません。
+公開フォルダには、テスト環境やサブドメインのサイト（`takcafe/`・`tech/`・`*-test/`・`*.free-star-work.com/` など）が同居しています。デプロイが触るのは `portfolio/` の中だけなので、`rsync --delete` で同居しているサイトを消すことはありません。
+
+> 今のサーバーへの接続は FTP（ポート 21）だけです。rsync には SSH 接続が必要なので、サーバー側で SSH を有効にして公開鍵を登録してください。それまでは、`dist/` の中身を FTP（FTPS）で `portfolio/` へ送り、送ったあと取得し直して一致を確かめます。
+
+### 公開フォルダ直下の `.htaccess`
+
+`deploy/root.htaccess` はビルドにもデプロイにも含まれません。変えたときは、サーバーの公開フォルダ直下の `.htaccess` を手で置き換えます。同居しているサイトにも効くファイルなので、置き換える前にサーバー側の内容がこのファイルの前の版と同じか確かめ、置き換えたあとは同居しているサイトの表示も確かめてください。
 
 ### 手動で反映する
 
-`.env.deploy.local` に `DEPLOY_HOST` / `DEPLOY_USER` / `DEPLOY_PORT` / `DEPLOY_DOCROOT`（ドキュメントルート）を書いてから実行します。引数なしは dry-run です。
+`.env.deploy.local` に `DEPLOY_HOST` / `DEPLOY_USER` / `DEPLOY_PORT` / `DEPLOY_DOCROOT`（公開フォルダ。送り先の `portfolio/` はスクリプトが付けます）を書いてから実行します。引数なしは dry-run です。
 
 ```bash
 npm run build && scripts/deploy.sh
@@ -171,18 +177,18 @@ scripts/deploy.sh --execute
 
 `.github/workflows/deploy.yml` が、master への push・手動実行・microCMS の Webhook でビルドと rsync を行います。**本番切り替えまでは動かないよう止めてあります**（リポジトリの Variables で `DEPLOY_ENABLED` を `true` にすると有効）。
 
-- Secrets：`MICROCMS_SERVICE_DOMAIN`、`MICROCMS_API_KEY`、`DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_PORT`、`DEPLOY_DOCROOT`、`DEPLOY_SSH_KEY`（デプロイ用の秘密鍵）、`DEPLOY_KNOWN_HOSTS`（`ssh-keyscan -p ポート ホスト` の結果）
+- Secrets：`MICROCMS_SERVICE_DOMAIN`、`MICROCMS_API_KEY`、`DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_PORT`、`DEPLOY_DOCROOT`（公開フォルダ。送り先の `portfolio/` はワークフローが付けます）、`DEPLOY_SSH_KEY`（デプロイ用の秘密鍵）、`DEPLOY_KNOWN_HOSTS`（`ssh-keyscan -p ポート ホスト` の結果）
 - microCMS 側：`works` と `private-works` の両方の API で「API設定 → Webhook → GitHub Actions」を追加し、トリガーイベント名を `microcms_update` にします。GitHub のトークンは、このリポジトリの Contents に読み書き権限を付けた fine-grained token を使います。
 
 ## WordPress からの切り替え手順
 
 > **2026/12/15 に切り替え済み。** サーバーへの接続が FTP しかなかったため、`dist/` を FTPS で公開フォルダへ送りました（削除はせず、送ったあと取得し直して一致を確認）。そのあと、旧ポートフォリオの WordPress 本体（公開フォルダ直下のコアファイルと `wp-admin/`・`wp-includes/`・`wp-content/`、All in One SEO が作った `llms.txt`）を削除しました。
 >
-> 公開フォルダには、テスト環境やサブドメインのサイト（`takcafe/`・`tech/`・`*-test/`・`*.free-star-work.com/` など）が同居しています。反映するときは、Astro 版のファイル以外に触れないよう注意してください。`public/.htaccess` の Astro 版の設定は、free-star-work.com へのアクセスにだけ効くようにしてあります。
+> 2026/12/17 に、Astro 版のファイルを公開フォルダ直下から `portfolio/` へ移しました（URL は変わりません）。公開フォルダ直下の `.htaccess`（`deploy/root.htaccess`）の Astro 版の設定は、free-star-work.com へのアクセスにだけ効くようにしてあります。
 
 1. microCMS の準備と移行を済ませ、実データで `npm run build` が通ることを確認する。
 2. WordPress の Contact Form 7 の「メール」タブの内容（送信先・件名・自動返信の文面）を控え、`contact-config.php` を作ってサーバーのドキュメントルートの 1 つ上に置く（「お問い合わせフォーム」を参照）。
-3. サーバーのドキュメントルートを一覧し、`deploy/rsync-exclude.txt` を確定する。サーバーの既存 `.htaccess`（HTTPS 転送など）と `public/.htaccess` を見比べ、必要な設定を移す。
+3. サーバーのドキュメントルートを一覧し、同居しているサイトを確かめる。サーバーの既存 `.htaccess`（HTTPS 転送など）と `deploy/root.htaccess` を見比べ、必要な設定を移す。
 4. `scripts/deploy.sh` の dry-run で転送・削除の内容を確認してから反映する。
 5. 旧 URL の転送（下表）と各ページを確認し、Search Console に `/sitemap-index.xml` を送信する。
    お問い合わせフォームから試しに送信し、通知と自動返信が届くこと（迷惑メールフォルダに入らないこと）を確かめる。
@@ -192,7 +198,7 @@ scripts/deploy.sh --execute
 
 | WordPress | Astro |
 | --- | --- |
-| `/2025/05/04/createe/` など | `/works/createe/`（一覧は `public/.htaccess`） |
+| `/2025/05/04/createe/` など | `/works/createe/`（一覧は `deploy/root.htaccess`） |
 | 非公開実績の記事（`/2025/04/15/private6/` など） | `/works/`（詳細ページはなくなり、一覧の表にまとめる） |
 | `/category/lp/`・`/category/wp/`・`/category/demo/` | `/works/category/lp/` など（同じ ID） |
 | `/category/client/`・`/category/uncategorized/`・`/category/private/` | `/works/`（Astro 版に同じカテゴリがない） |

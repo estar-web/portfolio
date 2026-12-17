@@ -61,7 +61,7 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # 公開フォルダには同居しているサイトがあるので、送り先は必ず portfolio/ にする（--delete が効くのはその中だけ）
           rsync -avz --delete \
-            --exclude-from=deploy/rsync-exclude.txt \
             -e "ssh -i ~/.ssh/id_deploy -p ${DEPLOY_PORT:-22}" \
-            dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_DOCROOT%/}/"
+            dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_DOCROOT%/}/portfolio/"

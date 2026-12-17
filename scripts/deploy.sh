@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# dist/ をサーバーのドキュメントルートへ rsync で差分転送する。
+# dist/ を、サーバーの公開フォルダ（ドキュメントルート）の portfolio/ へ rsync で差分転送する。
+# 公開フォルダには同居しているサイトがあるので、送り先は必ず portfolio/ にする（--delete が効くのはその中だけ）。
+# 公開フォルダ直下の .htaccess（deploy/root.htaccess）は送らない。変えたときは手で置き換える。
 #
 #   scripts/deploy.sh            … dry-run（転送・削除される内容の確認のみ）
 #   scripts/deploy.sh --execute  … 実際に転送する
 #
 # 必要な環境変数（.env.deploy.local などで設定）:
 #   DEPLOY_HOST / DEPLOY_USER / DEPLOY_PORT
-#   DEPLOY_DOCROOT  … サイトのドキュメントルート（WordPress テーマの配置先ではない）
+#   DEPLOY_DOCROOT  … 公開フォルダ（ドキュメントルート）。送り先の portfolio/ はこのスクリプトが付ける
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -36,6 +38,5 @@ else
 fi
 
 rsync -avz --delete $DRY_RUN \
-  --exclude-from=deploy/rsync-exclude.txt \
   -e "ssh -p ${DEPLOY_PORT}" \
-  dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_DOCROOT%/}/"
+  dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_DOCROOT%/}/portfolio/"
