@@ -23,7 +23,7 @@ src/
 public/             … 画像・robots.txt・お問い合わせの送信（contact/send.php）
 microcms/schema/    … microCMS にインポートする API スキーマ
 microcms/thumbnails/ … 移行時に WordPress の画像の代わりに登録するサムネイル
-scripts/            … 移行スクリプト・デプロイスクリプト
+scripts/            … 移行スクリプト・デプロイスクリプト・自動デプロイの Secrets 登録スクリプト
 deploy/             … 公開フォルダ直下の .htaccess（root.htaccess）・お問い合わせの設定ファイルの見本
 ```
 
@@ -155,7 +155,7 @@ Astro 版のファイル（`dist/` の中身）は、サーバーの公開フォ
 
 公開フォルダには、テスト環境やサブドメインのサイト（`takcafe/`・`tech/`・`*-test/`・`*.free-star-work.com/` など）が同居しています。デプロイが触るのは `portfolio/` の中だけなので、`rsync --delete` で同居しているサイトを消すことはありません。
 
-> 今のサーバーへの接続は FTP（ポート 21）だけです。rsync には SSH 接続が必要なので、サーバー側で SSH を有効にして公開鍵を登録してください。それまでは、`dist/` の中身を FTP（FTPS）で `portfolio/` へ送り、送ったあと取得し直して一致を確かめます。
+> サーバー（Xserver）へは SSH（ポート 10022）で接続し、rsync で送ります。`.env` の `DEPLOY_PORT`（21）は WordPress 時代の FTP 用の設定です。
 
 ### 公開フォルダ直下の `.htaccess`
 
@@ -163,7 +163,7 @@ Astro 版のファイル（`dist/` の中身）は、サーバーの公開フォ
 
 ### 手動で反映する
 
-`.env.deploy.local` に `DEPLOY_HOST` / `DEPLOY_USER` / `DEPLOY_PORT` / `DEPLOY_DOCROOT`（公開フォルダ。送り先の `portfolio/` はスクリプトが付けます）を書いてから実行します。引数なしは dry-run です。
+ふだんは下の自動反映を使います。手元から送るときは、`.env.deploy.local` に `DEPLOY_HOST` / `DEPLOY_USER` / `DEPLOY_PORT`（10022）/ `DEPLOY_DOCROOT`（公開フォルダの絶対パス。送り先の `portfolio/` はスクリプトが付けます）を書いてから実行します。サーバーに登録した自分の SSH 鍵で接続します（デプロイ専用の鍵は `portfolio/` に閉じ込めてあるので、このスクリプトでは使えません）。引数なしは dry-run です。
 
 ```bash
 npm run build && scripts/deploy.sh
@@ -175,9 +175,19 @@ scripts/deploy.sh --execute
 
 ### microCMS の更新で自動反映する（GitHub Actions）
 
-`.github/workflows/deploy.yml` が、master への push・手動実行・microCMS の Webhook でビルドと rsync を行います。**本番切り替えまでは動かないよう止めてあります**（リポジトリの Variables で `DEPLOY_ENABLED` を `true` にすると有効）。
+`.github/workflows/deploy.yml` が、master への push・手動実行・microCMS の Webhook でビルドし、rsync で `portfolio/` へ送ります（`--delete` 付きなので、microCMS で消した実績のページもサーバーから消えます）。リポジトリの Variables で `DEPLOY_ENABLED` を `true` にすると有効になります。
 
-- Secrets：`MICROCMS_SERVICE_DOMAIN`、`MICROCMS_API_KEY`、`DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_PORT`、`DEPLOY_DOCROOT`（公開フォルダ。送り先の `portfolio/` はワークフローが付けます）、`DEPLOY_SSH_KEY`（デプロイ用の秘密鍵）、`DEPLOY_KNOWN_HOSTS`（`ssh-keyscan -p ポート ホスト` の結果）
+Actions 画面の「Build and deploy」→「Run workflow」で `dry_run` にチェックを入れて実行すると、送るファイル・消すファイルを表示するだけで、実際には送りません（`DEPLOY_ENABLED` が `true` でなくても動きます）。
+
+- **デプロイ専用の鍵**：手元の `~/.ssh/portfolio_deploy`。サーバーの `~/.ssh/authorized_keys` に、サーバーにもともとある rrsync を使って `portfolio/` の中での rsync しかできない形で登録してあります。
+
+  ```text
+  restrict,command="perl /usr/share/doc/rsync-3.1.3/support/rrsync /home/ユーザー名/free-star-work.com/public_html/portfolio" ssh-ed25519 AAAA… portfolio-github-actions-deploy
+  ```
+
+  そのため、ワークフローの送り先は `./`（= `portfolio/`）です。送る前に `./sitemap-index.xml` があることを確かめ、鍵の制限が外れていたら止まります。サーバーの rsync が更新されて rrsync の場所が変わったときは、デプロイが失敗します（何も消えません）。`authorized_keys` の rrsync のパスを直してください。
+- **Secrets**：`gh` でログインしたうえで `scripts/set-deploy-secrets.sh` を実行すると登録されます（値は画面に出ません）。`MICROCMS_SERVICE_DOMAIN`、`MICROCMS_API_KEY`（読み取り用のキー）、`DEPLOY_SSH_KEY`、`DEPLOY_KNOWN_HOSTS`、`DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_PORT`（10022）の 7 つです。
+- **止まる条件**：Secrets が足りない、ビルドに失敗した（microCMS から取得できないときを含む）、実績詳細ページが 1 件もない、送り先が `portfolio/` だと確かめられない。
 - microCMS 側：`works` と `private-works` の両方の API で「API設定 → Webhook → GitHub Actions」を追加し、トリガーイベント名を `microcms_update` にします。GitHub のトークンは、このリポジトリの Contents に読み書き権限を付けた fine-grained token を使います。
 
 ## WordPress からの切り替え手順

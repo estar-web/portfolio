@@ -7,6 +7,11 @@ on:
     types: [microcms_update]
   # GitHub の Actions 画面から手動で実行する
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 送るファイル・消すファイルを表示するだけで、実際には送らない
+        type: boolean
+        default: false
   push:
     branches: [master]
 
@@ -17,8 +22,9 @@ concurrency:
 
 jobs:
   deploy:
-    # 本番切り替えまでは動かさない。リポジトリの Variables で DEPLOY_ENABLED=true にすると有効になる
-    if: vars.DEPLOY_ENABLED == 'true'
+    # リポジトリの Variables で DEPLOY_ENABLED=true にすると有効になる。
+    # 手動実行の dry-run（実際には送らない）は、有効にする前の確認用にいつでも動かせる。
+    if: vars.DEPLOY_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -36,9 +42,12 @@ jobs:
           MICROCMS_API_KEY: ${{ secrets.MICROCMS_API_KEY }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
         # 仮データのまま本番へ出さないよう、未設定なら止める
         run: |
-          for name in MICROCMS_SERVICE_DOMAIN MICROCMS_API_KEY DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+          for name in MICROCMS_SERVICE_DOMAIN MICROCMS_API_KEY DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_HOST DEPLOY_USER DEPLOY_PORT; do
             if [ -z "${!name}" ]; then echo "::error::Secret $name が未設定です"; exit 1; fi
           done
 
@@ -48,20 +57,47 @@ jobs:
           MICROCMS_API_KEY: ${{ secrets.MICROCMS_API_KEY }}
         run: npm run build
 
-      - name: Deploy with rsync
+      # microCMS から実績が 1 件も取れなかったときに、--delete で実績ページを全部消さないよう止める
+      - name: Check build output
+        run: |
+          count=$(find dist/works -mindepth 2 -maxdepth 2 -name index.html -not -path 'dist/works/category/*' | wc -l)
+          echo "実績詳細ページ: ${count} 件"
+          if [ ! -f dist/index.html ] || [ ! -f dist/sitemap-index.xml ] || [ "$count" -eq 0 ]; then
+            echo "::error::ビルド結果にトップページ・サイトマップ・実績詳細ページのどれかがありません"; exit 1
+          fi
+
+      - name: Set up SSH
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-          DEPLOY_DOCROOT: ${{ secrets.DEPLOY_DOCROOT }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          # 公開フォルダには同居しているサイトがあるので、送り先は必ず portfolio/ にする（--delete が効くのはその中だけ）
-          rsync -avz --delete \
-            -e "ssh -i ~/.ssh/id_deploy -p ${DEPLOY_PORT:-22}" \
-            dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_DOCROOT%/}/portfolio/"
+
+      # このデプロイ用の鍵は、サーバーの authorized_keys で rrsync により公開フォルダの portfolio/ に
+      # 閉じ込めてある（README の「自動反映」を参照）。そのため送り先は "./"（= portfolio/）になる。
+      # 鍵の制限が外れていると "./" はホームディレクトリになり、--delete で大事なものを消してしまうので、
+      # 送る前に "./" に Astro 版のサイトマップがあること（= portfolio/ であること）を確かめる。
+      - name: Check deploy target
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          rsync --list-only \
+            -e "ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -p ${DEPLOY_PORT}" \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:./sitemap-index.xml" \
+            || { echo "::error::送り先が portfolio/ であることを確かめられませんでした。サーバーの鍵の設定を確認してください"; exit 1; }
+
+      - name: Deploy with rsync
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          rsync -avz --delete --itemize-changes $DRY_RUN \
+            -e "ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -p ${DEPLOY_PORT}" \
+            dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:./"
